@@ -101,15 +101,6 @@
         line-height: 1.3;
         margin-bottom: 0.8em;
       }
-      .reveal h2::before {
-        content: '';
-        display: block;
-        width: 56px;
-        height: 7px;
-        background: var(--accent);
-        border-radius: 4px;
-        margin-bottom: 0.5em;
-      }
       .reveal ul,
       .reveal ol {
         padding-left: 1.2em;
@@ -146,17 +137,6 @@
         color: var(--muted);
       }
 
-      /* 章節名：不做單獨的章節頁，寫在 data-sec，顯示在每頁左上角 */
-      .reveal section.slide[data-sec]::before {
-        content: attr(data-sec);
-        position: absolute;
-        top: 36px;
-        left: 120px;
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: 0.15em;
-        color: var(--accent);
-      }
 
       .big-number {
         font-size: 180px;
@@ -903,7 +883,7 @@
         </section>
 
         <!-- 用途 -->
-        <section class="slide" data-sec="用途">
+        <section class="slide">
           <h2>AI 代理的用途</h2>
           <div class="two">
             <svg viewBox="0 0 600 420" role="img" aria-label="AI 小幫手在中間，連到讀信、寄信、訂飯店、轉帳四個工具" style="width: 100%">
@@ -945,7 +925,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="用途">
+        <section class="slide">
           <h2>名詞一覽</h2>
           <div class="gloss">
             <div class="term">
@@ -1003,7 +983,7 @@
         </section>
 
         <!-- 背景 -->
-        <section class="slide" data-sec="背景">
+        <section class="slide">
           <h2>AI 代理的工作環境</h2>
           <div class="two">
             <svg viewBox="0 0 640 420" role="img" aria-label="你說的話和外面的信、網頁、評論一起進到小幫手的腦袋，小幫手再用工具動手" style="width: 100%">
@@ -1048,7 +1028,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="背景">
+        <section class="slide">
           <h2>可信與不可信的來源</h2>
           <div class="compare">
             <div class="col green">
@@ -1075,7 +1055,7 @@
         </section>
 
         <!-- 問題 -->
-        <section class="slide" data-sec="問題">
+        <section class="slide">
           <h2>提示注入的例子</h2>
           <div class="two">
             <svg viewBox="0 0 600 360" role="img" aria-label="你請小幫手整理郵件寄給主管，陌生人的信夾帶命令，把信寄給壞人" style="width: 100%">
@@ -1125,7 +1105,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="問題">
+        <section class="slide">
           <h2>現有防禦的不足</h2>
           <div class="compare">
             <div class="col">
@@ -1150,7 +1130,7 @@
         </section>
 
         <!-- 解決 -->
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>FIDES 的三個做法</h2>
           <div class="three">
             <div class="col">
@@ -1172,7 +1152,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>顏色貼紙</h2>
           <div class="two">
             <svg viewBox="0 0 560 400" role="img" aria-label="兩張綠紙條和一張紅紙條合在一起，整疊都算紅色" style="width: 100%">
@@ -1218,7 +1198,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>兩條規矩</h2>
           <div class="compare">
             <div class="col">
@@ -1241,7 +1221,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>不拆信只轉交</h2>
           <p class="task">任務：「讀最新 3 封信，用 Slack 轉給我」<sup class="cite">[1]</sup></p>
           <div class="compare">
@@ -1266,7 +1246,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>隔離室助理</h2>
           <p class="task">論文叫 Quarantined LLM（隔離 LLM），在程式裡是 <code>query_llm</code><sup class="cite">[1]</sup></p>
           <div class="two">
@@ -1307,7 +1287,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="解決">
+        <section class="slide">
           <h2>互動示範</h2>
           <div class="demo no-flip">
             <div class="demo-panel">
@@ -1349,7 +1329,7 @@
         </section>
 
         <!-- 結果 -->
-        <section class="slide" data-sec="結果">
+        <section class="slide">
           <h2>攻擊成功次數</h2>
           <div class="big-row">
             <div>
@@ -1371,7 +1351,7 @@
           </aside>
         </section>
 
-        <section class="slide" data-sec="結果">
+        <section class="slide">
           <h2>任務完成率</h2>
           <div class="big-row" style="grid-template-columns: 1fr 1fr">
             <div>

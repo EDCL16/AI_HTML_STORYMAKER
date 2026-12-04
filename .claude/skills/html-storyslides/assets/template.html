@@ -101,15 +101,6 @@
         line-height: 1.3;
         margin-bottom: 0.8em;
       }
-      .reveal h2::before {
-        content: '';
-        display: block;
-        width: 56px;
-        height: 7px;
-        background: var(--accent);
-        border-radius: 4px;
-        margin-bottom: 0.5em;
-      }
       .reveal ul,
       .reveal ol {
         padding-left: 1.2em;
@@ -146,17 +137,6 @@
         color: var(--muted);
       }
 
-      /* 章節名：不做單獨的章節頁，寫在 data-sec，顯示在每頁左上角 */
-      .reveal section.slide[data-sec]::before {
-        content: attr(data-sec);
-        position: absolute;
-        top: 36px;
-        left: 120px;
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: 0.15em;
-        color: var(--accent);
-      }
 
       .big-number {
         font-size: 180px;
@@ -447,7 +427,7 @@
         </section>
 
         <!-- 開場：數據 -->
-        <section class="slide" data-sec="章節名稱">
+        <section class="slide">
           <h2>開場數據</h2>
           <div class="big-number">68%</div>
           <p class="big-label">
