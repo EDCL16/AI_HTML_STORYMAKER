@@ -12,7 +12,10 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
+    <!-- reveal.js 放在 output/vendor/reveal/（npm run vendor:reveal 產生），離線也能開 -->
+    <link rel="stylesheet" href="../vendor/reveal/reveal.css" />
     <style>
+      /* 投影片畫布固定 1600×900，由 reveal.js 等比縮放，所以下面一律用 px，不要用 vw / clamp() */
       :root {
         --bg: #faf8f4;
         --fg: #1f1d1a;
@@ -43,76 +46,80 @@
         --line: #34313a;
       }
 
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
+      /* reveal.css 在 body.reveal-viewport 寫死白底黑字，要蓋掉才能切換白天 / 夜晚 */
       html,
-      body {
-        height: 100%;
-      }
-      body {
+      body,
+      .reveal-viewport {
         background: var(--bg);
         color: var(--fg);
-        font-family: 'Noto Sans TC', system-ui, sans-serif;
-        line-height: 1.6;
-        overflow: hidden;
+        color-scheme: light dark;
       }
-
-      .slide {
-        position: absolute;
-        inset: 0;
-        display: flex;
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      .reveal {
+        color: var(--fg);
+        font-family: 'Noto Sans TC', system-ui, sans-serif;
+        font-size: 30px;
+        line-height: 1.6;
+      }
+      .reveal * {
+        box-sizing: border-box;
+      }
+      .reveal .slides {
+        text-align: left;
+      }
+      .reveal section.slide {
+        height: 100%;
         flex-direction: column;
         justify-content: center;
-        padding: clamp(24px, 6vw, 96px) clamp(16px, 8vw, 140px);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(12px);
-        transition:
-          opacity 0.35s ease,
-          transform 0.35s ease,
-          visibility 0.35s;
-        overflow-y: auto;
+        padding: 80px 120px;
+        overflow: hidden;
       }
-      .slide.active {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
+      .reveal h1,
+      .reveal h2,
+      .reveal h3,
+      .reveal p,
+      .reveal ul,
+      .reveal ol,
+      .reveal blockquote,
+      .reveal figure {
+        margin: 0;
       }
 
-      .slide h1 {
-        font-size: clamp(32px, 5.5vw, 72px);
+      .reveal h1 {
+        font-size: 80px;
         font-weight: 900;
         line-height: 1.2;
       }
-      .slide h2 {
-        font-size: clamp(24px, 3.6vw, 48px);
+      .reveal h2 {
+        font-size: 52px;
         font-weight: 700;
         line-height: 1.3;
         margin-bottom: 0.8em;
       }
-      .slide h2::before {
+      .reveal h2::before {
         content: '';
         display: block;
-        width: 48px;
-        height: 6px;
+        width: 56px;
+        height: 7px;
         background: var(--accent);
-        border-radius: 3px;
+        border-radius: 4px;
         margin-bottom: 0.5em;
       }
-      .slide p,
-      .slide li {
-        font-size: clamp(17px, 2vw, 26px);
-      }
-      .slide ul,
-      .slide ol {
+      .reveal ul,
+      .reveal ol {
         padding-left: 1.2em;
         display: grid;
         gap: 0.6em;
       }
-      .slide li::marker {
+      .reveal li::marker {
+        color: var(--accent);
+      }
+      .reveal a {
         color: var(--accent);
       }
       .muted {
@@ -125,70 +132,152 @@
         margin-left: 2px;
       }
 
-      .cover {
+      .reveal .cover {
         background: linear-gradient(135deg, var(--accent-soft), var(--bg) 60%);
       }
       .cover .subtitle {
-        font-size: clamp(18px, 2.4vw, 30px);
+        font-size: 34px;
         color: var(--muted);
         margin-top: 1em;
       }
       .cover .meta {
         margin-top: 2.5em;
-        font-size: clamp(14px, 1.5vw, 18px);
+        font-size: 20px;
         color: var(--muted);
       }
 
-      .section {
-        align-items: center;
-        text-align: center;
-      }
-      .section h1 {
+      /* 章節名：不做單獨的章節頁，寫在 data-sec，顯示在每頁左上角 */
+      .reveal section.slide[data-sec]::before {
+        content: attr(data-sec);
+        position: absolute;
+        top: 36px;
+        left: 120px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
         color: var(--accent);
       }
 
       .big-number {
-        font-size: clamp(64px, 12vw, 160px);
+        font-size: 180px;
         font-weight: 900;
         line-height: 1;
         color: var(--accent);
         letter-spacing: -0.02em;
       }
       .big-label {
-        font-size: clamp(18px, 2.4vw, 30px);
+        font-size: 34px;
         margin-top: 0.4em;
       }
 
-      .compare {
+      .compare,
+      .three {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: clamp(16px, 3vw, 40px);
+        gap: 40px;
       }
-      .compare .col {
+      .three {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+      .compare .col,
+      .three .col {
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: clamp(16px, 2.5vw, 32px);
+        padding: 32px;
       }
-      .compare .col h3 {
-        font-size: clamp(18px, 2.2vw, 28px);
-        margin-bottom: 0.6em;
+      .compare .col h3,
+      .three .col h3 {
+        font-size: 32px;
+        margin-bottom: 0.5em;
         color: var(--accent);
       }
-      @media (max-width: 700px) {
-        .compare {
-          grid-template-columns: 1fr;
-        }
+      .three .col p {
+        font-size: 24px;
       }
 
-      blockquote {
-        font-size: clamp(22px, 3vw, 40px);
+      .formula {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--accent);
+        border-radius: 8px;
+        padding: 0.6em 1.2em;
+        margin: 0.4em 0 1em;
+        font-size: 28px;
+        overflow-x: auto;
+      }
+      .formula .katex-display {
+        margin: 0.4em 0;
+      }
+      .syms {
+        font-size: 22px;
+        color: var(--muted);
+      }
+
+      .callout {
+        background: var(--accent-soft);
+        border-radius: 8px;
+        padding: 0.8em 1.2em;
+        margin-top: 1em;
+      }
+      .callout strong {
+        color: var(--accent);
+      }
+
+      table.data {
+        border-collapse: collapse;
+        font-size: 24px;
+        margin: 0.4em 0 1em;
+        width: 100%;
+      }
+      table.data th,
+      table.data td {
+        padding: 0.45em 0.8em;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+      }
+      table.data th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      table.data .hl {
+        background: var(--accent-soft);
+        font-weight: 700;
+      }
+
+      .reveal ol.steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+      }
+      .steps li {
+        counter-increment: s;
+        padding-left: 2.2em;
+        text-indent: -2.2em;
+      }
+      .steps li::before {
+        content: counter(s);
+        display: inline-block;
+        width: 2.2em;
+        text-indent: 0;
+        font-weight: 900;
+        color: var(--accent);
+      }
+
+      .reveal blockquote {
+        width: auto;
+        font-size: 44px;
         font-weight: 500;
         line-height: 1.5;
-        border-left: 6px solid var(--accent);
+        border-left: 7px solid var(--accent);
         padding-left: 1em;
+        background: none;
+        box-shadow: none;
+        font-style: normal;
       }
-      blockquote cite {
+      .reveal blockquote cite {
         display: block;
         margin-top: 1em;
         font-size: 0.5em;
@@ -196,74 +285,83 @@
         font-style: normal;
       }
 
-      .refs {
-        font-size: clamp(13px, 1.4vw, 17px) !important;
-        gap: 0.5em !important;
+      .reveal figure {
+        text-align: center;
       }
-      .refs li {
-        font-size: inherit;
+      .reveal figure img {
+        max-width: 100%;
+        max-height: 540px;
+        object-fit: contain;
+      }
+      .reveal figcaption {
+        font-size: 22px;
+        color: var(--muted);
+        margin-top: 0.5em;
+      }
+
+      .reveal ol.refs {
+        font-size: 20px;
+        gap: 0.5em;
       }
       .refs a {
-        color: var(--accent);
         word-break: break-all;
       }
 
-      .notes {
-        display: none;
+      /* 按 N 在畫面下方顯示講者備註（S 則開 reveal 的講者視窗） */
+      #notes-panel {
         position: fixed;
         left: 0;
         right: 0;
-        bottom: 48px;
+        bottom: 60px;
+        z-index: 25;
         max-height: 30vh;
         overflow-y: auto;
         background: var(--card);
         border-top: 2px solid var(--accent);
-        padding: 16px clamp(16px, 8vw, 140px);
-        font-size: 16px;
+        padding: 16px 8vw;
+        font:
+          16px/1.6 'Noto Sans TC',
+          system-ui,
+          sans-serif;
         color: var(--muted);
       }
-      body.show-notes .slide.active .notes {
-        display: block;
+      #notes-panel[hidden] {
+        display: none;
+      }
+      .reveal .progress {
+        color: var(--accent);
+        height: 4px;
       }
 
-      #progress {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 4px;
-        background: var(--accent);
-        transition: width 0.3s;
-      }
       #hud {
         position: fixed;
         bottom: 12px;
         right: 16px;
+        z-index: 30;
         display: flex;
         gap: 8px;
         align-items: center;
-        font-size: 14px;
+        font:
+          14px 'Noto Sans TC',
+          system-ui,
+          sans-serif;
         color: var(--muted);
       }
-      #hud button {
-        background: var(--card);
-        color: var(--fg);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        width: 36px;
-        height: 36px;
-        cursor: pointer;
-        font-size: 16px;
-      }
+      #hud button,
       #home {
         display: grid;
         place-items: center;
         width: 36px;
         height: 36px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
         background: var(--card);
         color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
         text-decoration: none;
+      }
+      #home {
         font-size: 18px;
       }
       #home[hidden] {
@@ -275,15 +373,15 @@
       }
 
       /* 點畫面左半部上一頁、右半部下一頁；滑鼠所在那一側顯示提示 */
-      #deck[data-side] {
+      .reveal[data-side] {
         cursor: pointer;
       }
       .edge-nav {
         position: fixed;
         top: 0;
         bottom: 64px;
-        width: clamp(48px, 7vw, 120px);
-        z-index: 5;
+        width: 100px;
+        z-index: 20;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -301,8 +399,8 @@
         right: 0;
         background: linear-gradient(to left, var(--line), transparent);
       }
-      #deck[data-side='prev'] ~ .edge-nav.prev,
-      #deck[data-side='next'] ~ .edge-nav.next {
+      .reveal[data-side='prev'] ~ .edge-nav.prev,
+      .reveal[data-side='next'] ~ .edge-nav.next {
         opacity: 1;
       }
       .edge-nav[hidden] {
@@ -314,25 +412,20 @@
         }
       }
 
-      @media print {
-        body {
-          overflow: visible;
-        }
-        .slide {
-          position: relative;
-          opacity: 1;
-          visibility: visible;
-          transform: none;
-          height: 100vh;
-          page-break-after: always;
-          overflow: hidden;
-        }
-        #hud,
-        #progress,
-        .edge-nav,
-        .notes {
-          display: none !important;
-        }
+      /* ?print-pdf（列印 / 匯出 PDF）與窄螢幕的捲動模式不顯示操作元件 */
+      html.print-pdf #hud,
+      html.print-pdf .edge-nav,
+      html.print-pdf #notes-panel,
+      html.reveal-scroll #hud,
+      html.reveal-scroll .edge-nav,
+      html.reveal-scroll #notes-panel {
+        display: none !important;
+      }
+      /* 列印模式下每頁被包進 .pdf-page，要重新套用排版 */
+      html.reveal-print .reveal .pdf-page > section.slide {
+        display: flex !important;
+        height: 900px;
+        padding: 80px 120px !important;
       }
     </style>
     <script>
@@ -343,88 +436,87 @@
     </script>
   </head>
   <body>
-    <div id="progress"></div>
+    <div class="reveal">
+      <div class="slides">
+        <!-- 封面 -->
+        <section class="slide cover">
+          <h1>主題名稱</h1>
+          <p class="subtitle">一行副標題：說明這是什麼</p>
+          <p class="meta">講者姓名 ・ 2026-01-01</p>
+          <aside class="notes">開場白：先自我介紹，再說今天想讓大家相信什麼。</aside>
+        </section>
 
-    <main id="deck">
-      <!-- 封面 -->
-      <section class="slide cover">
-        <h1>主題名稱</h1>
-        <p class="subtitle">一行副標題：說明這是什麼</p>
-        <p class="meta">講者姓名 ・ 2026-01-01</p>
-        <aside class="notes">開場白：先自我介紹，再說今天想讓大家相信什麼。</aside>
-      </section>
-
-      <!-- 開場：數據 -->
-      <section class="slide">
-        <div class="big-number">68%</div>
-        <p class="big-label">
-          用一個驚人的數字開場
-          <sup class="cite">[1]</sup>
-        </p>
-      </section>
-
-      <!-- 一般內容頁 -->
-      <section class="slide">
-        <h2>短名詞片語標題</h2>
-        <ul>
-          <li>
-            重點一，附上證據
+        <!-- 開場：數據 -->
+        <section class="slide" data-sec="章節名稱">
+          <h2>開場數據</h2>
+          <div class="big-number">68%</div>
+          <p class="big-label">
+            這個數字是什麼的比例
             <sup class="cite">[1]</sup>
-          </li>
-          <li>重點二，不超過兩行</li>
-          <li>重點三</li>
-        </ul>
-      </section>
+          </p>
+        </section>
 
-      <!-- 對照 -->
-      <section class="slide">
-        <h2>正反觀點對照</h2>
-        <div class="compare">
-          <div class="col">
-            <h3>反方認為</h3>
-            <p>
-              反方最強的論點
-              <sup class="cite">[2]</sup>
-            </p>
+        <!-- 一般內容頁；class="fragment" 的項目會逐一出現 -->
+        <section class="slide">
+          <h2>短名詞片語標題</h2>
+          <ul>
+            <li>
+              重點一，附上證據
+              <sup class="cite">[1]</sup>
+            </li>
+            <li class="fragment">重點二，不超過兩行</li>
+            <li class="fragment">重點三</li>
+          </ul>
+        </section>
+
+        <!-- 對照 -->
+        <section class="slide">
+          <h2>正反觀點對照</h2>
+          <div class="compare">
+            <div class="col">
+              <h3>反方認為</h3>
+              <p>
+                反方最強的論點
+                <sup class="cite">[2]</sup>
+              </p>
+            </div>
+            <div class="col">
+              <h3>我的回應</h3>
+              <p>針對性的回應</p>
+            </div>
           </div>
-          <div class="col">
-            <h3>我的回應</h3>
-            <p>針對性的回應</p>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 引用 -->
-      <section class="slide">
-        <blockquote>
-          一句有力量的引用。
-          <cite>— 出處 [1]</cite>
-        </blockquote>
-      </section>
+        <!-- 引用 -->
+        <section class="slide">
+          <h2>原文引用</h2>
+          <blockquote>
+            一句有力量的引用。
+            <cite>— 出處 [1]</cite>
+          </blockquote>
+        </section>
 
-      <!-- 章節 / 結論 -->
-      <section class="slide section">
-        <h1>章節名稱</h1>
-      </section>
-
-      <!-- 參考資料 -->
-      <section class="slide">
-        <h2>參考資料</h2>
-        <ol class="refs">
-          <li>
-            文章標題 — 來源
-            <a href="https://example.com" target="_blank" rel="noopener">https://example.com</a>
-          </li>
-          <li>
-            文章標題 — 來源
-            <a href="https://example.com" target="_blank" rel="noopener">https://example.com</a>
-          </li>
-        </ol>
-      </section>
-    </main>
+        <!-- 參考資料 -->
+        <section class="slide">
+          <h2>參考資料</h2>
+          <ol class="refs">
+            <li>
+              文章標題 — 來源
+              <a href="https://example.com" target="_blank" rel="noopener">https://example.com</a>
+            </li>
+            <li>
+              文章標題 — 來源
+              <a href="https://example.com" target="_blank" rel="noopener">https://example.com</a>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
 
     <div class="edge-nav prev" id="edge-prev" aria-hidden="true">‹</div>
     <div class="edge-nav next" id="edge-next" aria-hidden="true">›</div>
+
+    <div id="notes-panel" class="no-flip" hidden></div>
 
     <div id="hud">
       <a id="home" href="../" target="_top" title="回到簡報總覽" aria-label="回到簡報總覽">⌂</a>
@@ -433,97 +525,110 @@
       <button id="next" aria-label="下一頁">›</button>
     </div>
 
+    <script src="../vendor/reveal/reveal.js"></script>
+    <script src="../vendor/reveal/plugin/notes.js"></script>
     <script>
-      (() => {
-        const slides = [...document.querySelectorAll('.slide')];
-        const counter = document.getElementById('counter');
-        const progress = document.getElementById('progress');
-        const edgePrev = document.getElementById('edge-prev');
-        const edgeNext = document.getElementById('edge-next');
-        let i = 0;
+      // 本專案的操作習慣，寫成 reveal.js 外掛：
+      // ⌂ 與頁碼、點畫面左右半部翻頁、.no-flip、N 顯示備註、Ctrl+P 列印、和首頁同步日夜模式
+      const StoryNav = {
+        id: 'story-nav',
+        init(deck) {
+          const $ = (id) => document.getElementById(id);
+          const root = deck.getRevealElement();
+          const NO_FLIP =
+            'a, button, select, input, textarea, label, canvas, summary, video, audio, [contenteditable], .no-flip, .speaker-notes';
 
-        function show(n) {
-          i = Math.max(0, Math.min(slides.length - 1, n));
-          slides.forEach((s, k) => s.classList.toggle('active', k === i));
-          counter.textContent = `${i + 1} / ${slides.length}`;
-          progress.style.width = `${((i + 1) / slides.length) * 100}%`;
-          history.replaceState(null, '', `#${i + 1}`);
-          edgePrev.hidden = i === 0;
-          edgeNext.hidden = i === slides.length - 1;
-        }
+          // 互動區塊不要被滑動手勢翻頁
+          root
+            .querySelectorAll('.no-flip, canvas')
+            .forEach((el) => el.setAttribute('data-prevent-swipe', ''));
 
-        document.addEventListener('keydown', (e) => {
-          // 在按鈕、選單、輸入框上操作時不翻頁
-          if (e.target.closest?.('button, select, input, textarea, [contenteditable]')) return;
-          if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
-            e.preventDefault();
-            show(i + 1);
-          } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
-            e.preventDefault();
-            show(i - 1);
-          } else if (e.key === 'Home') show(0);
-          else if (e.key === 'End') show(slides.length - 1);
-          else if (e.key === 'f' || e.key === 'F') {
-            document.fullscreenElement
-              ? document.exitFullscreen()
-              : document.documentElement.requestFullscreen();
-          } else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('show-notes');
-        });
+          // 嵌在首頁預覽中時不需要「回到總覽」
+          if (window.self !== window.top) $('home').hidden = true;
 
-        // 嵌在首頁預覽中時不需要「回到總覽」
-        if (window.self !== window.top) document.getElementById('home').hidden = true;
+          const panel = $('notes-panel');
+          let showNotes = false;
+          const update = () => {
+            panel.innerHTML = deck.getSlideNotes() || '（這頁沒有備註）';
+            panel.hidden = !showNotes;
+            const n = deck.getSlidePastCount() + 1;
+            const total = deck.getTotalSlides();
+            $('counter').textContent = `${n} / ${total}`;
+            $('edge-prev').hidden = n === 1 && deck.availableFragments().prev === false;
+            $('edge-next').hidden = deck.isLastSlide() && !deck.availableFragments().next;
+          };
+          deck.on('ready', update);
+          deck.on('slidechanged', update);
+          deck.on('fragmentshown', update);
+          deck.on('fragmenthidden', update);
 
-        // 首頁或其他分頁切換主題時同步
-        addEventListener('storage', (e) => {
-          if (e.key === 'theme' && e.newValue) document.documentElement.dataset.theme = e.newValue;
-        });
+          $('prev').onclick = () => deck.prev();
+          $('next').onclick = () => deck.next();
 
-        // 滑鼠翻頁：右下角按鈕
-        document.getElementById('prev').onclick = () => show(i - 1);
-        document.getElementById('next').onclick = () => show(i + 1);
+          // 點投影片左半部上一頁、右半部下一頁；點互動元件或剛選取文字時不翻頁
+          const sideOf = (e) => (e.clientX < innerWidth / 2 ? 'prev' : 'next');
+          const flippable = (e) =>
+            !deck.isOverview() && !deck.isScrollView() && !e.target.closest(NO_FLIP);
+          root.addEventListener('click', (e) => {
+            if (e.button !== 0 || !flippable(e)) return;
+            if (String(getSelection?.() ?? '').trim()) return;
+            sideOf(e) === 'prev' ? deck.prev() : deck.next();
+          });
+          root.addEventListener('mousemove', (e) => {
+            if (flippable(e)) root.dataset.side = sideOf(e);
+            else delete root.dataset.side;
+          });
+          root.addEventListener('mouseleave', () => delete root.dataset.side);
 
-        // 滑鼠翻頁：點投影片左半部上一頁、右半部下一頁
-        // 點連結、按鈕、選單、畫布等互動元件，或剛選取文字時不翻頁
-        const deck = document.getElementById('deck');
-        const NO_FLIP =
-          'a, button, select, input, textarea, label, canvas, summary, [contenteditable], .no-flip';
-        const sideOf = (e) => (e.clientX < innerWidth / 2 ? 'prev' : 'next');
-        deck.addEventListener('click', (e) => {
-          if (e.button !== 0 || e.target.closest(NO_FLIP)) return;
-          if (String(getSelection?.() ?? '').trim()) return;
-          show(i + (sideOf(e) === 'prev' ? -1 : 1));
-        });
-        deck.addEventListener('mousemove', (e) => {
-          if (e.target.closest(NO_FLIP)) delete deck.dataset.side;
-          else deck.dataset.side = sideOf(e);
-        });
-        deck.addEventListener('mouseleave', () => delete deck.dataset.side);
+          // 用滑鼠點過按鈕、改過選單後移開焦點，鍵盤才能繼續翻頁
+          document.addEventListener('click', (e) => {
+            if (e.detail > 0) e.target.closest('button')?.blur();
+          });
+          document.addEventListener('change', (e) => {
+            if (e.target.matches('select')) e.target.blur();
+          });
 
-        // 用滑鼠點過按鈕、改過選單後移開焦點，鍵盤左右鍵才能繼續翻頁
-        document.addEventListener('click', (e) => {
-          if (e.detail > 0) e.target.closest('button')?.blur();
-        });
-        document.addEventListener('change', (e) => {
-          if (e.target.matches('select')) e.target.blur();
-        });
+          // N：在畫面下方顯示 / 隱藏講者備註
+          deck.addKeyBinding({ keyCode: 78, key: 'N', description: '顯示 / 隱藏備註' }, () => {
+            showNotes = !showNotes;
+            update();
+          });
 
-        let startX = null;
-        document.addEventListener(
-          'touchstart',
-          (e) => {
-            startX = e.touches[0].clientX;
-          },
-          { passive: true },
-        );
-        document.addEventListener('touchend', (e) => {
-          if (startX === null) return;
-          const dx = e.changedTouches[0].clientX - startX;
-          if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
-          startX = null;
-        });
+          // Ctrl+P：切到列印版面（一頁一張投影片）再開列印對話框
+          addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && !deck.isPrintView()) {
+              e.preventDefault();
+              open(`${location.pathname}?print-pdf&autoprint`, '_blank');
+            }
+          });
+          if (/autoprint/.test(location.search)) deck.on('pdf-ready', () => setTimeout(print, 300));
 
-        show((parseInt(location.hash.slice(1), 10) || 1) - 1);
-      })();
+          // 首頁或其他分頁切換主題時同步
+          addEventListener('storage', (e) => {
+            if (e.key === 'theme' && e.newValue)
+              document.documentElement.dataset.theme = e.newValue;
+          });
+        },
+      };
+
+      Reveal.initialize({
+        width: 1600,
+        height: 900,
+        margin: 0,
+        center: false,
+        display: 'flex',
+        hash: true,
+        hashOneBasedIndex: true,
+        controls: false,
+        progress: true,
+        transition: 'fade',
+        transitionSpeed: 'fast',
+        pdfMaxPagesPerSlide: 1,
+        pdfSeparateFragments: false,
+        plugins: [RevealNotes, StoryNav],
+      }).then(() => {
+        // 有數學式時，在這裡呼叫 KaTeX 的 renderMathInElement(document.body, {...})
+      });
     </script>
   </body>
 </html>

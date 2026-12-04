@@ -1,6 +1,7 @@
 // 把每份簡報匯出成可下載的檔案（首頁簡報總覽的「PDF」「PPT」連結會指向它們）：
 //   output/<主題>/slides.html → slides.pdf（文字可搜尋、公式為向量）
 //                              → slides.pptx（每頁一張投影片截圖，附講者備註）
+// 支援兩種簡報：reveal.js 版（目前的範本）與舊版自製範本（.slide.active 切換）。
 // 用法：npx playwright install chromium（第一次）→ npm run export
 //       只匯出部分簡報：npm run export -- <主題資料夾> ...
 import { readdirSync, existsSync } from 'node:fs';
@@ -26,35 +27,56 @@ const context = await browser.newContext({
   colorScheme: 'light',
 });
 
-for (const dir of dirs) {
+async function open(url) {
   const page = await context.newPage();
-  await page.goto(pathToFileURL(join(root, dir, 'slides.html')).href, { waitUntil: 'networkidle' });
+  await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500); // KaTeX 在 load 事件後排版
+  return page;
+}
 
-  // ---- PDF：套用簡報的 @media print，一頁一張投影片 ----
-  await page.pdf({
+for (const dir of dirs) {
+  const url = pathToFileURL(join(root, dir, 'slides.html')).href;
+  let page = await open(url);
+  const isReveal = await page.evaluate(() => typeof window.Reveal?.getTotalSlides === 'function');
+
+  // ---- PDF：reveal.js 用 ?print-pdf 版面，舊範本用 @media print；一頁一張投影片 ----
+  const pdfPage = isReveal ? await open(`${url}?print-pdf`) : page;
+  await pdfPage.pdf({
     path: join(root, dir, 'slides.pdf'),
     width: `${W}px`,
     height: `${H}px`,
     printBackground: true,
   });
+  if (pdfPage !== page) await pdfPage.close();
 
   // ---- PPTX：逐頁截圖 ----
   await page.addStyleTag({
     content:
-      '* { transition: none !important } #hud, #progress, .edge-nav { display: none !important }',
+      '* { transition: none !important } #hud, #progress, .edge-nav, #notes-panel, .reveal .progress { display: none !important }',
   });
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9';
   pptx.title = await page.title();
 
-  const count = await page.locator('.slide').count();
+  if (isReveal) await page.evaluate(() => Reveal.configure({ transition: 'none' }));
+  const count = await page.evaluate(() =>
+    window.Reveal?.getTotalSlides
+      ? Reveal.getTotalSlides()
+      : document.querySelectorAll('.slide').length,
+  );
   for (let k = 0; k < count; k++) {
     const { notes, heading } = await page.evaluate((k) => {
-      const slides = [...document.querySelectorAll('.slide')];
-      slides.forEach((s, j) => s.classList.toggle('active', j === k));
-      slides[k].scrollTop = 0;
+      let slides;
+      if (window.Reveal?.getSlides) {
+        // 跳到第 k 頁並顯示全部 fragment
+        slides = Reveal.getSlides();
+        Reveal.slide(k, 0, 999);
+      } else {
+        slides = [...document.querySelectorAll('.slide')];
+        slides.forEach((s, j) => s.classList.toggle('active', j === k));
+        slides[k].scrollTop = 0;
+      }
       const heading = slides[k].querySelector('h1, h2')?.textContent.trim() ?? '';
       const aside = slides[k].querySelector('.notes')?.cloneNode(true);
       if (!aside) return { notes: '', heading };
@@ -64,6 +86,7 @@ for (const dir of dirs) {
       });
       return { notes: aside.textContent.replace(/\s+/g, ' ').trim(), heading };
     }, k);
+    if (isReveal) await page.waitForTimeout(150);
     const png = await page.screenshot({ type: 'png' });
     const slide = pptx.addSlide();
     slide.addImage({

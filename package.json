@@ -1,13 +1,16 @@
 {
   "name": "ai-html-storymaker",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-site.mjs",
     "export": "node scripts/export-decks.mjs",
     "copy:open-slide": "node scripts/copy-open-slide.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "vendor:reveal": "node scripts/vendor-reveal.mjs",
+    "check": "node scripts/check-decks.mjs"
   },
   "dependencies": {
     "marked": "^18.1.0"
@@ -15,6 +18,7 @@
   "devDependencies": {
     "playwright": "^1.64.1",
     "pptxgenjs": "^4.0.1",
-    "prettier": "^3.9.9"
+    "prettier": "^3.9.9",
+    "reveal.js": "^6.0.2"
   }
 }

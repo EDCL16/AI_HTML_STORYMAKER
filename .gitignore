@@ -8,3 +8,5 @@ output/*/slides.pdf
 output/*/slides.pptx
 # 由 npm run copy:open-slide 產生
 output/open-slide/
+# 由 npm run check 產生
+output/*/shots/

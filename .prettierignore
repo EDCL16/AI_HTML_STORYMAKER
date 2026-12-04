@@ -6,3 +6,5 @@ package-lock.json
 # 建置產物
 output/index.html
 output/*/research.html
+output/vendor/
+output/*/shots/
