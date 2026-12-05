@@ -74,7 +74,8 @@ for (const dir of dirs) {
       };
       let over = 0;
       for (const el of s.querySelectorAll('*')) {
-        if (el.closest('aside.notes')) continue;
+        // SVG 內部元素會被 SVG 本身裁切（例如 KaTeX 根號的超寬 path），只量 SVG 外框
+        if (el.closest('aside.notes') || el.ownerSVGElement) continue;
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         over = Math.max(
